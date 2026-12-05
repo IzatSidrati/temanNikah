@@ -34,7 +34,7 @@ if (hasReleaseKeystore) {
 
 android {
     namespace = "com.temannikah.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 35
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -50,7 +50,7 @@ android {
     defaultConfig {
         applicationId = "com.temannikah.app"
         minSdk = Math.max(flutter.minSdkVersion, 21)
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 35
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
         multiDexEnabled true

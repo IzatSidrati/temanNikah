@@ -684,6 +684,21 @@ class DashboardScreen extends StatelessWidget {
                     );
                   },
                 ),
+
+                const Divider(),
+
+                // ── BAGIAN: Tentang & Privasi ────────────────────
+                _sectionLabel('Tentang & Privasi'),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.privacy_tip_outlined, color: AppTheme.infoBlue),
+                  title: const Text('Kebijakan Privasi'),
+                  subtitle: const Text('Informasi penyimpanan data lokal & iklan'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showPrivacyPolicyDialog(context);
+                  },
+                ),
                 const SizedBox(height: 8),
               ],
             ),
@@ -897,6 +912,59 @@ class DashboardScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  void _showPrivacyPolicyDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            const Icon(Icons.privacy_tip_outlined, color: AppTheme.infoBlue),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Kebijakan Privasi',
+                style: GoogleFonts.playfairDisplay(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '1. Penyimpanan Data Lokal\n'
+                'Seluruh data persiapan pernikahan (nama mempelai, checklist, anggaran, daftar tamu, vendor, dan rundown) disimpan secara lokal di perangkat Anda menggunakan penyimpanan internal. Kami tidak mengirim atau menyimpan data pribadi Anda ke server eksternal.\n\n'
+                '2. Iklan (Google AdMob)\n'
+                'Aplikasi ini menampilkan iklan melalui Google AdMob untuk mendukung pengembangan aplikasi gratis. Google AdMob dapat menggunakan Advertising ID perangkat untuk menayangkan iklan yang relevan sesuai Kebijakan Privasi Google.\n\n'
+                '3. Notifikasi & Ekspor File\n'
+                'Izin notifikasi hanya digunakan untuk pengingat Hari-H secara lokal di perangkat Anda. Fitur ekspor PDF dan backup JSON hanya berjalan saat Anda memilihnya.\n\n'
+                '4. Versi Web Lengkap\n'
+                'https://izatsidrati.github.io/temanNikah/privacy-policy.html',
+                style: GoogleFonts.poppins(
+                  fontSize: 12.5,
+                  height: 1.5,
+                  color: AppTheme.textDark,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
     );
   }
 }
