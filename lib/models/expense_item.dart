@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 enum PaymentStatus {
   unpaid,
   downPayment,
@@ -29,15 +32,56 @@ extension PaymentStatusExtension on PaymentStatus {
 }
 
 class ExpenseItem {
+  static const List<String> allCategories = [
+    'Venue',
+    'Dekorasi',
+    'Katering',
+    'Busana',
+    'MUA',
+    'Foto',
+    'Video',
+    'Undangan',
+    'Souvenir',
+    'Mahar',
+    'Seserahan',
+    'Lainnya',
+  ];
+
+  /// Maps legacy combined categories (e.g. 'Venue & Dekorasi') safely into the new split categories.
+  static String normalizeCategory(String raw, {String title = ''}) {
+    if (allCategories.contains(raw)) return raw;
+    final lowerTitle = title.toLowerCase();
+    switch (raw) {
+      case 'Venue & Dekorasi':
+        return lowerTitle.contains('dekor') ? 'Dekorasi' : 'Venue';
+      case 'Busana & MUA':
+        return lowerTitle.contains('mua') || lowerTitle.contains('rias')
+            ? 'MUA'
+            : 'Busana';
+      case 'Foto & Video':
+        return lowerTitle.contains('video') && !lowerTitle.contains('foto')
+            ? 'Video'
+            : 'Foto';
+      case 'Undangan & Souvenir':
+        return lowerTitle.contains('souvenir') ? 'Souvenir' : 'Undangan';
+      case 'Mahar & Seserahan':
+        return lowerTitle.contains('seserahan') ? 'Seserahan' : 'Mahar';
+      default:
+        return 'Lainnya';
+    }
+  }
+
   final String id;
   final String title;
-  final String category; // 'Venue & Dekorasi', 'Katering', 'Busana & MUA', 'Foto & Video', 'Undangan & Souvenir', 'Mahar & Seserahan', 'Lainnya'
+  final String category;
   final double estimatedCost;
   final double actualCost;
   final double paidAmount;
   final PaymentStatus status;
   final DateTime? dueDate;
   final String notes;
+  final String? invoiceFileName;
+  final String? invoiceBase64;
 
   ExpenseItem({
     required this.id,
@@ -49,9 +93,35 @@ class ExpenseItem {
     this.status = PaymentStatus.unpaid,
     this.dueDate,
     this.notes = '',
+    this.invoiceFileName,
+    this.invoiceBase64,
   });
 
-  double get remainingAmount => (actualCost > 0 ? actualCost : estimatedCost) - paidAmount;
+  double get remainingAmount =>
+      (actualCost > 0 ? actualCost : estimatedCost) - paidAmount;
+
+  bool get hasInvoice =>
+      invoiceBase64 != null &&
+      invoiceBase64!.isNotEmpty &&
+      invoiceFileName != null &&
+      invoiceFileName!.isNotEmpty;
+
+  bool get isInvoiceImage {
+    final name = (invoiceFileName ?? '').toLowerCase();
+    return name.endsWith('.jpg') ||
+        name.endsWith('.jpeg') ||
+        name.endsWith('.png') ||
+        name.endsWith('.webp');
+  }
+
+  Uint8List? get invoiceBytes {
+    if (!hasInvoice) return null;
+    try {
+      return base64Decode(invoiceBase64!);
+    } catch (_) {
+      return null;
+    }
+  }
 
   ExpenseItem copyWith({
     String? id,
@@ -63,6 +133,9 @@ class ExpenseItem {
     PaymentStatus? status,
     DateTime? dueDate,
     String? notes,
+    String? invoiceFileName,
+    String? invoiceBase64,
+    bool clearInvoice = false,
   }) {
     return ExpenseItem(
       id: id ?? this.id,
@@ -74,6 +147,10 @@ class ExpenseItem {
       status: status ?? this.status,
       dueDate: dueDate ?? this.dueDate,
       notes: notes ?? this.notes,
+      invoiceFileName:
+          clearInvoice ? null : (invoiceFileName ?? this.invoiceFileName),
+      invoiceBase64:
+          clearInvoice ? null : (invoiceBase64 ?? this.invoiceBase64),
     );
   }
 
@@ -88,20 +165,25 @@ class ExpenseItem {
       'status': status.index,
       'dueDate': dueDate?.toIso8601String(),
       'notes': notes,
+      'invoiceFileName': invoiceFileName,
+      'invoiceBase64': invoiceBase64,
     };
   }
 
   factory ExpenseItem.fromJson(Map<String, dynamic> json) {
+    final title = json['title'] ?? '';
     return ExpenseItem(
       id: json['id'],
-      title: json['title'],
-      category: json['category'] ?? 'Lainnya',
+      title: title,
+      category: normalizeCategory(json['category'] ?? 'Lainnya', title: title),
       estimatedCost: (json['estimatedCost'] ?? 0.0).toDouble(),
       actualCost: (json['actualCost'] ?? 0.0).toDouble(),
       paidAmount: (json['paidAmount'] ?? 0.0).toDouble(),
       status: PaymentStatus.values[json['status'] ?? 0],
       dueDate: json['dueDate'] != null ? DateTime.parse(json['dueDate']) : null,
       notes: json['notes'] ?? '',
+      invoiceFileName: json['invoiceFileName'],
+      invoiceBase64: json['invoiceBase64'],
     );
   }
 }

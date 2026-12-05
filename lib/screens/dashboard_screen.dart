@@ -440,6 +440,15 @@ class DashboardScreen extends StatelessWidget {
                   },
                 ),
                 ListTile(
+                  leading: const Icon(Icons.assignment_ind_outlined, color: AppTheme.successGreen),
+                  title: const Text('Ulangi Form Setup Data Master'),
+                  subtitle: const Text('Buka kembali halaman pengisian awal'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    provider.reopenInitialSetup();
+                  },
+                ),
+                ListTile(
                   leading: const Icon(Icons.refresh, color: AppTheme.warningOrange),
                   title: const Text('Reset ke Data Awal (Template)'),
                   subtitle: const Text('Mengembalikan data contoh default'),

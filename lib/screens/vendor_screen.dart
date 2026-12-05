@@ -20,13 +20,17 @@ class _VendorScreenState extends State<VendorScreen> {
   final List<String> _categories = [
     'Semua',
     'Venue',
-    'Katering',
     'Dekorasi',
-    'MUA & Busana',
-    'Dokumentasi',
+    'Katering',
+    'Busana',
+    'MUA',
+    'Foto',
+    'Video',
     'WO / Planner',
-    'Musik & MC',
-    'Undangan & Souvenir',
+    'Musik',
+    'MC',
+    'Undangan',
+    'Souvenir',
     'Lainnya',
   ];
 
@@ -317,10 +321,22 @@ class _VendorScreenState extends State<VendorScreen> {
     final picController = TextEditingController(text: item?.contactPerson ?? '');
     final phoneController = TextEditingController(text: item?.phone ?? '');
     final igController = TextEditingController(text: item?.instagram ?? '');
-    final costController = TextEditingController(text: item != null && item.cost > 0 ? item.cost.toStringAsFixed(0) : '');
+    final costController = TextEditingController(
+      text: item != null && item.cost > 0 ? Formatters.thousands(item.cost) : '',
+    );
     final notesController = TextEditingController(text: item?.notes ?? '');
 
-    String selectedCat = item?.category ?? (_selectedCategory == 'Semua' ? 'Venue' : _selectedCategory);
+    String rawCat = item?.category ?? (_selectedCategory == 'Semua' ? 'Venue' : _selectedCategory);
+    if (!_categories.contains(rawCat) || rawCat == 'Semua') {
+      rawCat = switch (rawCat) {
+        'MUA & Busana' => 'MUA',
+        'Dokumentasi' => 'Foto',
+        'Musik & MC' => 'Musik',
+        'Undangan & Souvenir' => 'Undangan',
+        _ => 'Lainnya',
+      };
+    }
+    String selectedCat = rawCat;
     String selectedStatus = item?.status ?? 'Riset';
 
     showDialog(
@@ -398,8 +414,10 @@ class _VendorScreenState extends State<VendorScreen> {
                     TextField(
                       controller: costController,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [ThousandsSeparatorInputFormatter()],
                       decoration: const InputDecoration(
                         labelText: 'Biaya / Harga Paket (Rp)',
+                        hintText: 'Contoh: 15.000.000',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -439,7 +457,7 @@ class _VendorScreenState extends State<VendorScreen> {
                           onPressed: () {
                             if (nameController.text.trim().isEmpty) return;
 
-                            final cost = double.tryParse(costController.text) ?? 0.0;
+                            final cost = Formatters.parseCurrency(costController.text);
 
                             if (isEditing) {
                               provider.updateVendorItem(

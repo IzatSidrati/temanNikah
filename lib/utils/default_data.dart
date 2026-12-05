@@ -17,29 +17,46 @@ class DefaultData {
     );
   }
 
-  static List<ChecklistItem> get checklistItems {
+  static String _firstName(String? fullName, String fallback) {
+    final trimmed = (fullName ?? '').trim();
+    if (trimmed.isEmpty) return fallback;
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
+
+  /// Panduan checklist persiapan pernikahan (H-12 Bulan s.d. Hari H)
+  /// yang langsung terisi setelah user mengisi Form Data Master.
+  /// Semua item dimulai dengan `isDone: false` dan PIC disesuaikan nama mempelai.
+  static List<ChecklistItem> starterChecklist({
+    String? groomName,
+    String? brideName,
+    bool markInitialDone = false,
+  }) {
+    final groom = _firstName(groomName, 'Mempelai Pria');
+    final bride = _firstName(brideName, 'Mempelai Wanita');
+    final couple = '$groom & $bride';
+
     return [
       // H-12 Bulan
       ChecklistItem(
         id: 'cl-1',
         title: 'Tentukan tanggal dan konsep pernikahan bersama keluarga besar',
         category: 'H-12 Bulan',
-        isDone: true,
-        pic: 'Rian & Sarah',
+        isDone: markInitialDone,
+        pic: couple,
       ),
       ChecklistItem(
         id: 'cl-2',
         title: 'Tentukan alokasi anggaran total dan sumber dana',
         category: 'H-12 Bulan',
-        isDone: true,
-        pic: 'Rian & Sarah',
+        isDone: markInitialDone,
+        pic: couple,
       ),
       ChecklistItem(
         id: 'cl-3',
         title: 'Survei dan booking venue (gedung/outdoor) & tanggal ketersediaan',
         category: 'H-12 Bulan',
-        isDone: true,
-        pic: 'Rian',
+        isDone: markInitialDone,
+        pic: groom,
       ),
 
       // H-6 Bulan
@@ -47,22 +64,22 @@ class DefaultData {
         id: 'cl-4',
         title: 'Pilih vendor katering dan jadwalkan food tasting',
         category: 'H-6 Bulan',
-        isDone: true,
-        pic: 'Sarah & Ibu',
+        isDone: markInitialDone,
+        pic: '$bride & Keluarga',
       ),
       ChecklistItem(
         id: 'cl-5',
         title: 'Booking vendor foto & video (prewedding & hari H)',
         category: 'H-6 Bulan',
         isDone: false,
-        pic: 'Rian',
+        pic: groom,
       ),
       ChecklistItem(
         id: 'cl-6',
         title: 'Pilih MUA (rias wajah), desainer gaun, dan jas pengantin',
         category: 'H-6 Bulan',
         isDone: false,
-        pic: 'Sarah',
+        pic: bride,
       ),
       ChecklistItem(
         id: 'cl-7',
@@ -78,21 +95,21 @@ class DefaultData {
         title: 'Urus berkas administrasi nikah di KUA / Catatan Sipil',
         category: 'H-3 Bulan',
         isDone: false,
-        pic: 'Rian',
+        pic: groom,
       ),
       ChecklistItem(
         id: 'cl-9',
         title: 'Pesan cincin kawin dan ukir nama pasangan',
         category: 'H-3 Bulan',
         isDone: false,
-        pic: 'Rian & Sarah',
+        pic: couple,
       ),
       ChecklistItem(
         id: 'cl-10',
         title: 'Finalisasi daftar tamu dan desain kartu undangan & souvenir',
         category: 'H-3 Bulan',
         isDone: false,
-        pic: 'Sarah',
+        pic: bride,
       ),
       ChecklistItem(
         id: 'cl-11',
@@ -108,11 +125,11 @@ class DefaultData {
         title: 'Fitting baju pengantin tahap akhir (final fitting)',
         category: 'H-1 Bulan',
         isDone: false,
-        pic: 'Sarah & Rian',
+        pic: couple,
       ),
       ChecklistItem(
         id: 'cl-13',
-        title: 'Kirim undangan fisik dan sebar undangan digital (web/wa)',
+        title: 'Kirim undangan fisik dan sebar undangan digital (web/WA)',
         category: 'H-1 Bulan',
         isDone: false,
         pic: 'Tim Undangan',
@@ -122,7 +139,7 @@ class DefaultData {
         title: 'Pelunasan pembayaran seluruh vendor',
         category: 'H-1 Bulan',
         isDone: false,
-        pic: 'Rian',
+        pic: groom,
       ),
       ChecklistItem(
         id: 'cl-15',
@@ -145,14 +162,14 @@ class DefaultData {
         title: 'Siapkan mahar, mas kawin, dan seserahan yang sudah dihias rapi',
         category: 'H-1 Minggu',
         isDone: false,
-        pic: 'Rian & Keluarga',
+        pic: '$groom & Keluarga',
       ),
       ChecklistItem(
         id: 'cl-18',
         title: 'Perawatan diri pengantin (spa, lulur, istirahat cukup)',
         category: 'H-1 Minggu',
         isDone: false,
-        pic: 'Rian & Sarah',
+        pic: couple,
       ),
 
       // Hari H
@@ -173,12 +190,20 @@ class DefaultData {
     ];
   }
 
+  static List<ChecklistItem> get checklistItems {
+    return starterChecklist(
+      groomName: 'Rian Pratama',
+      brideName: 'Sarah Amanda',
+      markInitialDone: true,
+    );
+  }
+
   static List<ExpenseItem> get expenses {
     return [
       ExpenseItem(
         id: 'exp-1',
         title: 'Sewa Gedung / Ballroom',
-        category: 'Venue & Dekorasi',
+        category: 'Venue',
         estimatedCost: 45000000,
         actualCost: 45000000,
         paidAmount: 45000000,
@@ -188,7 +213,7 @@ class DefaultData {
       ExpenseItem(
         id: 'exp-2',
         title: 'Dekorasi Pelaminan & Ruangan',
-        category: 'Venue & Dekorasi',
+        category: 'Dekorasi',
         estimatedCost: 28000000,
         actualCost: 30000000,
         paidAmount: 15000000,
@@ -207,28 +232,48 @@ class DefaultData {
       ),
       ExpenseItem(
         id: 'exp-4',
-        title: 'Gaun Pengantin, Jas, & MUA Hari H',
-        category: 'Busana & MUA',
-        estimatedCost: 18000000,
-        actualCost: 17500000,
-        paidAmount: 8500000,
+        title: 'Gaun Pengantin & Jas',
+        category: 'Busana',
+        estimatedCost: 12000000,
+        actualCost: 11500000,
+        paidAmount: 5500000,
+        status: PaymentStatus.downPayment,
+        notes: 'Termasuk busana akad & resepsi.',
+      ),
+      ExpenseItem(
+        id: 'exp-4b',
+        title: 'Make Up Artist (MUA) Hari H',
+        category: 'MUA',
+        estimatedCost: 6000000,
+        actualCost: 6000000,
+        paidAmount: 3000000,
         status: PaymentStatus.downPayment,
         notes: 'Termasuk rias ibu kedua mempelai.',
       ),
       ExpenseItem(
         id: 'exp-5',
-        title: 'Dokumentasi Foto & Video Cinematic',
-        category: 'Foto & Video',
-        estimatedCost: 14000000,
-        actualCost: 13500000,
-        paidAmount: 5000000,
+        title: 'Dokumentasi Foto Akad & Resepsi',
+        category: 'Foto',
+        estimatedCost: 8000000,
+        actualCost: 7500000,
+        paidAmount: 3000000,
         status: PaymentStatus.downPayment,
-        notes: 'Prewed outdoor + Liputan akad & resepsi (2 fotografer, 2 videografer).',
+        notes: 'Prewed outdoor + Liputan akad & resepsi (2 fotografer).',
+      ),
+      ExpenseItem(
+        id: 'exp-5b',
+        title: 'Video Cinematic & Same Day Edit',
+        category: 'Video',
+        estimatedCost: 6000000,
+        actualCost: 6000000,
+        paidAmount: 2000000,
+        status: PaymentStatus.downPayment,
+        notes: '2 videografer + video highlight.',
       ),
       ExpenseItem(
         id: 'exp-6',
-        title: 'Cincin Kawin & Kotak Cincin',
-        category: 'Mahar & Seserahan',
+        title: 'Cincin Kawin & Mahar',
+        category: 'Mahar',
         estimatedCost: 9000000,
         actualCost: 9200000,
         paidAmount: 9200000,
@@ -238,7 +283,7 @@ class DefaultData {
       ExpenseItem(
         id: 'exp-7',
         title: 'Undangan Digital & 200 Cetak Fisik',
-        category: 'Undangan & Souvenir',
+        category: 'Undangan',
         estimatedCost: 4500000,
         actualCost: 4000000,
         paidAmount: 0,
@@ -248,7 +293,7 @@ class DefaultData {
       ExpenseItem(
         id: 'exp-8',
         title: 'Souvenir Pouch Elegan (300 pcs)',
-        category: 'Undangan & Souvenir',
+        category: 'Souvenir',
         estimatedCost: 3500000,
         actualCost: 3500000,
         paidAmount: 1750000,
@@ -365,7 +410,7 @@ class DefaultData {
       VendorItem(
         id: 'vnd-4',
         name: 'Lensa Cinta Photography',
-        category: 'Dokumentasi',
+        category: 'Foto',
         contactPerson: 'Mas Fajar',
         phone: '08144556677',
         instagram: '@lensacinta.id',
@@ -376,7 +421,12 @@ class DefaultData {
     ];
   }
 
-  static List<RundownItem> get rundowns {
+  /// Panduan susunan acara (rundown) standar Akad & Resepsi
+  /// yang langsung terisi setelah user mengisi Form Data Master.
+  static List<RundownItem> starterRundowns({String? weddingLocation}) {
+    final venueName = (weddingLocation ?? '').trim();
+    final mainArea = venueName.isNotEmpty ? venueName : 'Area Utama / Venue';
+
     return [
       RundownItem(
         id: 'rd-1',
@@ -429,7 +479,7 @@ class DefaultData {
         timeRange: '11:00 - 11:30',
         activity: 'Grand Entrance Pengantin & Sambutan Keluarga',
         pic: 'MC & Music Band',
-        location: 'Ballroom',
+        location: mainArea,
         notes: 'Lagu pengiring: A Thousand Years (Acoustic).',
       ),
       RundownItem(
@@ -438,7 +488,7 @@ class DefaultData {
         timeRange: '11:30 - 13:30',
         activity: 'Ramah Tamah, Makan Siang, & Foto Bersama Tamu Undangan',
         pic: 'WO & Petugas Foto',
-        location: 'Pelaminan & Area Ballroom',
+        location: 'Pelaminan & Area Resepsi',
         notes: 'Prioritaskan tamu lansia dan VIP untuk sesi foto.',
       ),
       RundownItem(
@@ -452,4 +502,6 @@ class DefaultData {
       ),
     ];
   }
+
+  static List<RundownItem> get rundowns => starterRundowns();
 }

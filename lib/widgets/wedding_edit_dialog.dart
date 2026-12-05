@@ -33,7 +33,7 @@ class _WeddingEditDialogState extends State<WeddingEditDialog> {
     _brideController = TextEditingController(text: widget.initialInfo.brideName);
     _locationController = TextEditingController(text: widget.initialInfo.weddingLocation);
     _budgetController = TextEditingController(
-      text: widget.initialInfo.totalBudget.toStringAsFixed(0),
+      text: Formatters.thousands(widget.initialInfo.totalBudget),
     );
     _notesController = TextEditingController(text: widget.initialInfo.notes);
     _selectedDate = widget.initialInfo.weddingDate;
@@ -159,6 +159,7 @@ class _WeddingEditDialogState extends State<WeddingEditDialog> {
               TextField(
                 controller: _budgetController,
                 keyboardType: TextInputType.number,
+                inputFormatters: [ThousandsSeparatorInputFormatter()],
                 decoration: const InputDecoration(
                   labelText: 'Total Anggaran (Rp)',
                   prefixIcon: Icon(Icons.account_balance_wallet, color: AppTheme.primaryRose),
@@ -194,7 +195,10 @@ class _WeddingEditDialogState extends State<WeddingEditDialog> {
                         brideName: _brideController.text.trim(),
                         weddingDate: _selectedDate,
                         weddingLocation: _locationController.text.trim(),
-                        totalBudget: double.tryParse(_budgetController.text) ?? widget.initialInfo.totalBudget,
+                        totalBudget: Formatters.parseCurrency(
+                          _budgetController.text,
+                          fallback: widget.initialInfo.totalBudget,
+                        ),
                         notes: _notesController.text.trim(),
                       );
                       widget.onSave(updated);

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -20,13 +23,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
 
   final List<String> _categories = [
     'Semua',
-    'Venue & Dekorasi',
-    'Katering',
-    'Busana & MUA',
-    'Foto & Video',
-    'Undangan & Souvenir',
-    'Mahar & Seserahan',
-    'Lainnya',
+    ...ExpenseItem.allCategories,
   ];
 
   @override
@@ -342,6 +339,49 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                       ),
                                     ),
                                   ],
+
+                                  if (item.hasInvoice) ...[
+                                    const SizedBox(height: 10),
+                                    InkWell(
+                                      borderRadius: BorderRadius.circular(10),
+                                      onTap: () => _showInvoicePreviewDialog(context, item),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 7),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.primaryRoseLight,
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(
+                                            color: AppTheme.primaryRose.withOpacity(0.35),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              item.isInvoiceImage
+                                                  ? Icons.image_outlined
+                                                  : Icons.picture_as_pdf_outlined,
+                                              size: 16,
+                                              color: AppTheme.primaryRoseDark,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                'Lihat Invoice: ${item.invoiceFileName}',
+                                                overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppTheme.primaryRoseDark,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -461,24 +501,80 @@ class _BudgetScreenState extends State<BudgetScreen> {
     final isEditing = item != null;
     final titleController = TextEditingController(text: item?.title ?? '');
     final estimatedController = TextEditingController(
-      text: item != null ? item.estimatedCost.toStringAsFixed(0) : '',
+      text: item != null && item.estimatedCost > 0
+          ? Formatters.thousands(item.estimatedCost)
+          : '',
     );
     final actualController = TextEditingController(
-      text: item != null && item.actualCost > 0 ? item.actualCost.toStringAsFixed(0) : '',
+      text: item != null && item.actualCost > 0
+          ? Formatters.thousands(item.actualCost)
+          : '',
     );
     final paidController = TextEditingController(
-      text: item != null && item.paidAmount > 0 ? item.paidAmount.toStringAsFixed(0) : '',
+      text: item != null && item.paidAmount > 0
+          ? Formatters.thousands(item.paidAmount)
+          : '',
     );
     final notesController = TextEditingController(text: item?.notes ?? '');
 
-    String selectedCategory = item?.category ?? (_selectedCategory == 'Semua' ? 'Venue & Dekorasi' : _selectedCategory);
+    final rawCat = item?.category ??
+        (_selectedCategory == 'Semua'
+            ? ExpenseItem.allCategories.first
+            : _selectedCategory);
+    String selectedCategory =
+        ExpenseItem.normalizeCategory(rawCat, title: item?.title ?? '');
     PaymentStatus selectedStatus = item?.status ?? PaymentStatus.unpaid;
+    String? invoiceFileName = item?.invoiceFileName;
+    String? invoiceBase64 = item?.invoiceBase64;
+    Uint8List? invoicePreviewBytes = item?.invoiceBytes;
+    String? uploadErrorText;
 
     showDialog(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
+            Future<void> pickInvoice() async {
+              try {
+                final result = await FilePicker.platform.pickFiles(
+                  type: FileType.custom,
+                  allowedExtensions: ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+                  withData: true,
+                );
+                if (result == null || result.files.isEmpty) return;
+                final file = result.files.first;
+                final bytes = file.bytes;
+                if (bytes == null) {
+                  setModalState(() {
+                    uploadErrorText = 'Gagal membaca file invoice. Coba pilih ulang.';
+                  });
+                  return;
+                }
+                const maxBytes = 2 * 1024 * 1024; // 2 MB limit for local storage
+                if (bytes.length > maxBytes) {
+                  setModalState(() {
+                    uploadErrorText = 'Ukuran file melebihi 2 MB. Kompres atau pilih file lebih kecil.';
+                  });
+                  return;
+                }
+                setModalState(() {
+                  invoiceFileName = file.name;
+                  invoiceBase64 = base64Encode(bytes);
+                  invoicePreviewBytes = bytes;
+                  uploadErrorText = null;
+                });
+              } catch (_) {
+                setModalState(() {
+                  uploadErrorText = 'Tidak dapat membuka pemilih file.';
+                });
+              }
+            }
+
+            final isImageFile = (invoiceFileName ?? '').toLowerCase().endsWith('.jpg') ||
+                (invoiceFileName ?? '').toLowerCase().endsWith('.jpeg') ||
+                (invoiceFileName ?? '').toLowerCase().endsWith('.png') ||
+                (invoiceFileName ?? '').toLowerCase().endsWith('.webp');
+
             return Dialog(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               child: SingleChildScrollView(
@@ -523,9 +619,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     TextField(
                       controller: estimatedController,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [ThousandsSeparatorInputFormatter()],
                       decoration: const InputDecoration(
                         labelText: 'Estimasi Biaya (Rp)',
-                        hintText: 'Perkiraan budget awal',
+                        hintText: 'Contoh: 7.000.000',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -533,9 +630,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     TextField(
                       controller: actualController,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [ThousandsSeparatorInputFormatter()],
                       decoration: const InputDecoration(
                         labelText: 'Biaya Riil / Tagihan Akhir (Rp)',
-                        hintText: 'Total harga yang disepakati',
+                        hintText: 'Contoh: 7.000.000',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -543,9 +641,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     TextField(
                       controller: paidController,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [ThousandsSeparatorInputFormatter()],
                       decoration: const InputDecoration(
                         labelText: 'Nominal Yang Sudah Dibayar (Rp)',
-                        hintText: 'Jumlah DP atau pelunasan',
+                        hintText: 'Contoh: 2.000.000',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -572,6 +671,169 @@ class _BudgetScreenState extends State<BudgetScreen> {
                         hintText: 'Jatuh tempo pelunasan, no invoice, dll',
                       ),
                     ),
+                    const SizedBox(height: 14),
+
+                    // Optional Invoice Upload Section
+                    Text(
+                      'Upload Invoice / Bukti Bayar (Opsional)',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (invoiceFileName == null)
+                      InkWell(
+                        onTap: pickInvoice,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: AppTheme.backgroundLight,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppTheme.primaryRose.withOpacity(0.45),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.primaryRoseLight,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(
+                                  Icons.upload_file_rounded,
+                                  color: AppTheme.primaryRose,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Pilih File Invoice (JPG, PNG, PDF)',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.textDark,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Opsional • Maks. 2 MB (tersimpan lokal)',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 11,
+                                        color: AppTheme.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryRoseLight.withOpacity(0.6),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppTheme.primaryRose.withOpacity(0.4),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            if (isImageFile && invoicePreviewBytes != null)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.memory(
+                                  invoicePreviewBytes!,
+                                  width: 48,
+                                  height: 48,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            else
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  Icons.picture_as_pdf_rounded,
+                                  color: AppTheme.errorRed,
+                                  size: 26,
+                                ),
+                              ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    invoiceFileName!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.textDark,
+                                    ),
+                                  ),
+                                  if (invoicePreviewBytes != null)
+                                    Text(
+                                      '${(invoicePreviewBytes!.length / 1024).toStringAsFixed(0)} KB',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 11,
+                                        color: AppTheme.textMuted,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Ganti file',
+                              icon: const Icon(Icons.swap_horiz_rounded,
+                                  size: 20, color: AppTheme.primaryRoseDark),
+                              onPressed: pickInvoice,
+                            ),
+                            IconButton(
+                              tooltip: 'Hapus invoice',
+                              icon: const Icon(Icons.delete_outline_rounded,
+                                  size: 20, color: AppTheme.errorRed),
+                              onPressed: () {
+                                setModalState(() {
+                                  invoiceFileName = null;
+                                  invoiceBase64 = null;
+                                  invoicePreviewBytes = null;
+                                  uploadErrorText = null;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (uploadErrorText != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        uploadErrorText!,
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          color: AppTheme.errorRed,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 20),
 
                     Row(
@@ -586,9 +848,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           onPressed: () {
                             if (titleController.text.trim().isEmpty) return;
 
-                            final est = double.tryParse(estimatedController.text) ?? 0.0;
-                            final act = double.tryParse(actualController.text) ?? est;
-                            final paid = double.tryParse(paidController.text) ?? 0.0;
+                            final est = Formatters.parseCurrency(estimatedController.text);
+                            final act = actualController.text.trim().isEmpty
+                                ? est
+                                : Formatters.parseCurrency(actualController.text, fallback: est);
+                            final paid = Formatters.parseCurrency(paidController.text);
 
                             if (isEditing) {
                               provider.updateExpenseItem(
@@ -600,6 +864,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                   paidAmount: paid,
                                   status: selectedStatus,
                                   notes: notesController.text.trim(),
+                                  invoiceFileName: invoiceFileName,
+                                  invoiceBase64: invoiceBase64,
+                                  clearInvoice: invoiceFileName == null,
                                 ),
                               );
                             } else {
@@ -613,6 +880,8 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                   paidAmount: paid,
                                   status: selectedStatus,
                                   notes: notesController.text.trim(),
+                                  invoiceFileName: invoiceFileName,
+                                  invoiceBase64: invoiceBase64,
                                 ),
                               );
                             }
@@ -627,6 +896,101 @@ class _BudgetScreenState extends State<BudgetScreen> {
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  void _showInvoicePreviewDialog(BuildContext context, ExpenseItem item) {
+    final bytes = item.invoiceBytes;
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.receipt_long_rounded,
+                        color: AppTheme.primaryRose),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        item.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, size: 20),
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ],
+                ),
+                Text(
+                  item.invoiceFileName ?? '',
+                  style: GoogleFonts.poppins(
+                    fontSize: 11.5,
+                    color: AppTheme.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (item.isInvoiceImage && bytes != null)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 420),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: InteractiveViewer(
+                        child: Image.memory(bytes, fit: BoxFit.contain),
+                      ),
+                    ),
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: AppTheme.backgroundLight,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.cardBorder),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(Icons.picture_as_pdf_rounded,
+                            size: 48, color: AppTheme.errorRed),
+                        const SizedBox(height: 10),
+                        Text(
+                          item.invoiceFileName ?? 'invoice.pdf',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (bytes != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'Dokumen PDF tersimpan (${(bytes.length / 1024).toStringAsFixed(0)} KB)',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              color: AppTheme.textMuted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         );
       },
     );

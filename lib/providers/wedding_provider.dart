@@ -19,6 +19,7 @@ class WeddingProvider with ChangeNotifier {
   List<RundownItem> _rundowns = [];
   WeddingThemePalette _currentTheme = WeddingThemePalette.roseGold;
   bool _isLoading = true;
+  bool _isSetupCompleted = false;
 
   WeddingProvider() {
     _weddingInfo = DefaultData.weddingInfo;
@@ -39,6 +40,7 @@ class WeddingProvider with ChangeNotifier {
   List<RundownItem> get rundowns => _rundowns;
   WeddingThemePalette get currentTheme => _currentTheme;
   bool get isLoading => _isLoading;
+  bool get isSetupCompleted => _isSetupCompleted;
 
   // Countdown calculations
   int get daysRemaining {
@@ -144,6 +146,8 @@ class WeddingProvider with ChangeNotifier {
       if (themeId != null) {
         _currentTheme = WeddingThemePalette.fromId(themeId);
       }
+
+      _isSetupCompleted = prefs.getBool('nikah_setup_completed') ?? false;
     } catch (e) {
       debugPrint('Error loading data from SharedPreferences: $e');
     } finally {
@@ -163,6 +167,55 @@ class WeddingProvider with ChangeNotifier {
       await prefs.setString('nikah_rundowns', jsonEncode(_rundowns.map((e) => e.toJson()).toList()));
     } catch (e) {
       debugPrint('Error saving data to SharedPreferences: $e');
+    }
+  }
+
+  // First-Install Master Data Setup
+  Future<void> completeInitialSetup({
+    required WeddingInfo info,
+    required WeddingThemePalette theme,
+    required bool useTemplateData,
+  }) async {
+    _weddingInfo = info;
+    _currentTheme = theme;
+    // Checklist & Susunan Acara selalu langsung terisi sebagai panduan persiapan
+    _checklist = DefaultData.starterChecklist(
+      groomName: info.groomName,
+      brideName: info.brideName,
+    );
+    _rundowns = DefaultData.starterRundowns(
+      weddingLocation: info.weddingLocation,
+    );
+    if (useTemplateData) {
+      _expenses = DefaultData.expenses;
+      _guests = DefaultData.guests;
+      _vendors = DefaultData.vendors;
+    } else {
+      _expenses = [];
+      _guests = [];
+      _vendors = [];
+    }
+    _isSetupCompleted = true;
+    notifyListeners();
+
+    await _saveAll();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('nikah_theme_id', theme.id);
+      await prefs.setBool('nikah_setup_completed', true);
+    } catch (e) {
+      debugPrint('Error saving setup completion: $e');
+    }
+  }
+
+  Future<void> reopenInitialSetup() async {
+    _isSetupCompleted = false;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('nikah_setup_completed', false);
+    } catch (e) {
+      debugPrint('Error resetting setup flag: $e');
     }
   }
 
