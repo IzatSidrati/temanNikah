@@ -29,7 +29,12 @@ class BackupService {
           'nikah_vendors': prefs.getString('nikah_vendors'),
           'nikah_rundowns': prefs.getString('nikah_rundowns'),
           'nikah_theme_id': prefs.getString('nikah_theme_id'),
-          'nikah_is_onboarded': prefs.getBool('nikah_is_onboarded'),
+          'nikah_setup_completed': prefs.getBool('nikah_setup_completed') ??
+              prefs.getBool('nikah_is_onboarded') ??
+              false,
+          'nikah_is_onboarded': prefs.getBool('nikah_is_onboarded') ??
+              prefs.getBool('nikah_setup_completed') ??
+              false,
         },
       };
 
@@ -94,8 +99,12 @@ class BackupService {
       if (data['nikah_theme_id'] != null) {
         await prefs.setString('nikah_theme_id', data['nikah_theme_id']);
       }
-      if (data['nikah_is_onboarded'] != null) {
-        await prefs.setBool('nikah_is_onboarded', data['nikah_is_onboarded']);
+      final bool? setupCompleted =
+          (data['nikah_setup_completed'] as bool?) ??
+          (data['nikah_is_onboarded'] as bool?);
+      if (setupCompleted != null) {
+        await prefs.setBool('nikah_setup_completed', setupCompleted);
+        await prefs.setBool('nikah_is_onboarded', setupCompleted);
       }
 
       final exportedAt = backupData['exported_at'] != null

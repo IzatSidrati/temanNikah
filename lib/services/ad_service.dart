@@ -14,10 +14,25 @@ class AdService {
   AdService._internal();
 
   // Production AdMob Android Ad Unit IDs (Teman Nikah - ca-app-pub-9171274707010006~1207228628)
-  static const String bannerAdUnitId = 'ca-app-pub-9171274707010006/9029878322';
-  static const String interstitialAdUnitId = 'ca-app-pub-9171274707010006/7389493595';
-  static const String rewardedAdUnitId = 'ca-app-pub-9171274707010006/3450248585';
-  static const String nativeAdUnitId = 'ca-app-pub-9171274707010006/9824085246';
+  static const String _prodBannerAdUnitId = 'ca-app-pub-9171274707010006/9029878322';
+  static const String _prodInterstitialAdUnitId = 'ca-app-pub-9171274707010006/7389493595';
+  static const String _prodRewardedAdUnitId = 'ca-app-pub-9171274707010006/3450248585';
+  static const String _prodNativeAdUnitId = 'ca-app-pub-9171274707010006/9824085246';
+
+  // Official Google AdMob Android Test Ad Unit IDs (dipakai otomatis di mode debug/profile)
+  static const String _testBannerAdUnitId = 'ca-app-pub-3940256099942544/9214589741';
+  static const String _testInterstitialAdUnitId = 'ca-app-pub-3940256099942544/1033173712';
+  static const String _testRewardedAdUnitId = 'ca-app-pub-3940256099942544/5224354917';
+  static const String _testNativeAdUnitId = 'ca-app-pub-3940256099942544/2247696110';
+
+  static String get bannerAdUnitId =>
+      kReleaseMode ? _prodBannerAdUnitId : _testBannerAdUnitId;
+  static String get interstitialAdUnitId =>
+      kReleaseMode ? _prodInterstitialAdUnitId : _testInterstitialAdUnitId;
+  static String get rewardedAdUnitId =>
+      kReleaseMode ? _prodRewardedAdUnitId : _testRewardedAdUnitId;
+  static String get nativeAdUnitId =>
+      kReleaseMode ? _prodNativeAdUnitId : _testNativeAdUnitId;
 
   // =========================================================================
   // STATE & NOTIFIERS

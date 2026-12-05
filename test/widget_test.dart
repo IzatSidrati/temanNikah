@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:nikah_plan/main.dart';
 import 'package:nikah_plan/models/wedding_info.dart';
 import 'package:nikah_plan/providers/wedding_provider.dart';
+import 'package:nikah_plan/services/ad_service.dart';
+import 'package:nikah_plan/services/backup_service.dart';
 import 'package:nikah_plan/theme/app_theme.dart';
 import 'package:nikah_plan/utils/formatters.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -102,5 +105,35 @@ void main() {
     );
     expect(res.text, '1.000.000');
     expect(Formatters.parseCurrency(res.text), 1000000.0);
+  });
+
+  test('AdService uses Google test Ad Unit IDs in non-release mode', () {
+    expect(AdService.bannerAdUnitId, startsWith('ca-app-pub-3940256099942544/'));
+    expect(AdService.interstitialAdUnitId, startsWith('ca-app-pub-3940256099942544/'));
+    expect(AdService.rewardedAdUnitId, startsWith('ca-app-pub-3940256099942544/'));
+    expect(AdService.nativeAdUnitId, startsWith('ca-app-pub-3940256099942544/'));
+  });
+
+  test('BackupService restores nikah_setup_completed from legacy backup', () async {
+    SharedPreferences.setMockInitialValues({
+      'nikah_setup_completed': false,
+      'nikah_is_onboarded': false,
+    });
+
+    final legacyBackup = jsonEncode({
+      'app': 'Teman Nikah',
+      'version': '1.0.0',
+      'exported_at': '2026-01-01T10:00:00.000',
+      'data': {
+        'nikah_is_onboarded': true,
+      },
+    });
+
+    final result = await BackupService().importBackup(legacyBackup);
+    expect(result.success, isTrue);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('nikah_setup_completed'), isTrue);
+    expect(prefs.getBool('nikah_is_onboarded'), isTrue);
   });
 }
