@@ -100,6 +100,7 @@ class _WeddingEditDialogState extends State<WeddingEditDialog> {
                 controller: _groomController,
                 decoration: const InputDecoration(
                   labelText: 'Nama Mempelai Pria',
+                  hintText: 'Input nama calon suami',
                   prefixIcon: Icon(Icons.person, color: AppTheme.primaryRose),
                 ),
               ),
@@ -109,6 +110,7 @@ class _WeddingEditDialogState extends State<WeddingEditDialog> {
                 controller: _brideController,
                 decoration: const InputDecoration(
                   labelText: 'Nama Mempelai Wanita',
+                  hintText: 'Input nama calon istri',
                   prefixIcon: Icon(Icons.person_outline, color: AppTheme.primaryRose),
                 ),
               ),

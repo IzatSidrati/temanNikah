@@ -44,11 +44,13 @@ class NotificationService {
 
   /// Tampilkan notifikasi langsung (tes)
   Future<void> showTestNotification() async {
+    const title = '🎊 Teman Nikah';
+    const body = 'Notifikasi pengingat pernikahan aktif!';
     await _plugin.show(
       0,
-      '🎊 Teman Nikah',
-      'Notifikasi pengingat pernikahan aktif!',
-      _buildDetails(),
+      title,
+      body,
+      _buildDetails(title: title, body: body),
     );
   }
 
@@ -81,13 +83,17 @@ class NotificationService {
       );
 
       if (notifTime.isAfter(now)) {
+        final title = r['title'] as String;
+        final body = r['body'] as String;
+        final details = _buildDetails(title: title, body: body);
+
         try {
           await _plugin.zonedSchedule(
             r['id'] as int,
-            r['title'] as String,
-            r['body'] as String,
+            title,
+            body,
             tz.TZDateTime.from(notifTime, tz.local),
-            _buildDetails(),
+            details,
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
             uiLocalNotificationDateInterpretation:
                 UILocalNotificationDateInterpretation.absoluteTime,
@@ -97,10 +103,10 @@ class NotificationService {
           // Fallback ke inexact jika izin exact alarm dibatasi di Android 14+
           await _plugin.zonedSchedule(
             r['id'] as int,
-            r['title'] as String,
-            r['body'] as String,
+            title,
+            body,
             tz.TZDateTime.from(notifTime, tz.local),
-            _buildDetails(),
+            details,
             androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
             uiLocalNotificationDateInterpretation:
                 UILocalNotificationDateInterpretation.absoluteTime,
@@ -125,8 +131,11 @@ class NotificationService {
     return await _plugin.pendingNotificationRequests();
   }
 
-  NotificationDetails _buildDetails() {
-    return const NotificationDetails(
+  NotificationDetails _buildDetails({
+    required String title,
+    required String body,
+  }) {
+    return NotificationDetails(
       android: AndroidNotificationDetails(
         'teman_nikah_channel',
         'Pengingat Pernikahan',
@@ -134,7 +143,10 @@ class NotificationService {
         importance: Importance.high,
         priority: Priority.high,
         icon: '@mipmap/ic_launcher',
-        styleInformation: BigTextStyleInformation(''),
+        styleInformation: BigTextStyleInformation(
+          body,
+          contentTitle: title,
+        ),
       ),
     );
   }

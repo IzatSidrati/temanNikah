@@ -277,6 +277,7 @@ class _VendorScreenState extends State<VendorScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'fab_vendor',
             backgroundColor: palette.primary,
             icon: const Icon(Icons.add, color: Colors.white),
             label: Text(

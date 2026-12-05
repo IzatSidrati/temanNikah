@@ -317,6 +317,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'fab_checklist',
             backgroundColor: palette.primary,
             icon: const Icon(Icons.add, color: Colors.white),
             label: Text(

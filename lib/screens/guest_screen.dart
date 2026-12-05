@@ -396,6 +396,7 @@ class _GuestScreenState extends State<GuestScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'fab_guest',
             backgroundColor: palette.primary,
             icon: const Icon(Icons.person_add, color: Colors.white),
             label: Text(

@@ -13,36 +13,11 @@ class AdService {
   factory AdService() => _instance;
   AdService._internal();
 
-  // =========================================================================
-  // KONFIGURASI AD UNIT ID
-  // Otomatis memakai Ad Unit Test resmi Google pada mode Debug / Profile,
-  // dan memakai Ad Unit Produksi asli pada mode Release (`kReleaseMode`).
-  // =========================================================================
-  static bool get useTestAds => !kReleaseMode;
-
-  // Official Google AdMob Android Test Ad Unit IDs (dipakai saat debug)
-  static const String _testBannerId = 'ca-app-pub-3940256099942544/6300978111';
-  static const String _testInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
-  static const String _testRewardedId = 'ca-app-pub-3940256099942544/5224354917';
-  static const String _testNativeId = 'ca-app-pub-3940256099942544/2247696110';
-
   // Production AdMob Android Ad Unit IDs (Teman Nikah - ca-app-pub-9171274707010006~1207228628)
-  static const String _prodBannerId = 'ca-app-pub-9171274707010006/9029878322';
-  static const String _prodInterstitialId = 'ca-app-pub-9171274707010006/7389493595';
-  static const String _prodRewardedId = 'ca-app-pub-9171274707010006/3450248585';
-  static const String _prodNativeId = 'ca-app-pub-9171274707010006/9824085246';
-
-  static String get bannerAdUnitId =>
-      useTestAds ? _testBannerId : _prodBannerId;
-
-  static String get interstitialAdUnitId =>
-      useTestAds ? _testInterstitialId : _prodInterstitialId;
-
-  static String get rewardedAdUnitId =>
-      useTestAds ? _testRewardedId : _prodRewardedId;
-
-  static String get nativeAdUnitId =>
-      useTestAds ? _testNativeId : _prodNativeId;
+  static const String bannerAdUnitId = 'ca-app-pub-9171274707010006/9029878322';
+  static const String interstitialAdUnitId = 'ca-app-pub-9171274707010006/7389493595';
+  static const String rewardedAdUnitId = 'ca-app-pub-9171274707010006/3450248585';
+  static const String nativeAdUnitId = 'ca-app-pub-9171274707010006/9824085246';
 
   // =========================================================================
   // STATE & NOTIFIERS
@@ -129,15 +104,6 @@ class AdService {
     }
   }
 
-  Future<void> clearAdFreeForTesting() async {
-    _adFreeUntil = null;
-    isAdFreeNotifier.value = false;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_adFreePrefKey);
-    } catch (_) {}
-  }
-
   // =========================================================================
   // INTERSTITIAL AD
   // =========================================================================
@@ -178,7 +144,7 @@ class AdService {
     }
   }
 
-  /// Tampilkan Interstitial Ad (set [force] = true untuk melewati cooldown/mode ad-free saat testing)
+  /// Tampilkan Interstitial Ad
   Future<bool> showInterstitialAd({
     bool force = false,
     VoidCallback? onAdClosed,

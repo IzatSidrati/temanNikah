@@ -323,7 +323,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             controller: _groomController,
             decoration: InputDecoration(
               labelText: 'Nama Pengantin Pria',
-              hintText: 'contoh: Rian Pratama',
+              hintText: 'Input nama calon suami',
               prefixIcon: Icon(Icons.person, color: _selectedTheme.primary),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               filled: true,
@@ -341,7 +341,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             controller: _brideController,
             decoration: InputDecoration(
               labelText: 'Nama Pengantin Wanita',
-              hintText: 'contoh: Sarah Amanda',
+              hintText: 'Input nama calon istri',
               prefixIcon: Icon(Icons.person_outline, color: _selectedTheme.primary),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               filled: true,

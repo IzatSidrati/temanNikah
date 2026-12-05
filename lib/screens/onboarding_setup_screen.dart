@@ -189,7 +189,7 @@ class _OnboardingSetupScreenState extends State<OnboardingSetupScreen> {
                           textCapitalization: TextCapitalization.words,
                           decoration: InputDecoration(
                             labelText: 'Nama Mempelai Pria *',
-                            hintText: 'Contoh: Rizky Pratama',
+                            hintText: 'Input nama calon suami',
                             prefixIcon: Icon(Icons.person, color: palette.primary),
                           ),
                           validator: (v) {
@@ -205,7 +205,7 @@ class _OnboardingSetupScreenState extends State<OnboardingSetupScreen> {
                           textCapitalization: TextCapitalization.words,
                           decoration: InputDecoration(
                             labelText: 'Nama Mempelai Wanita *',
-                            hintText: 'Contoh: Aulia Putri',
+                            hintText: 'Input nama calon istri',
                             prefixIcon:
                                 Icon(Icons.person_outline, color: palette.primary),
                           ),

@@ -4,10 +4,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Izin Notifikasi (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Izin Alarm tepat waktu untuk notifikasi terjadwal -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-    <!-- Izin waktu tepat alternatif -->
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <!-- Izin Alarm tepat waktu (Android <= 12; Android 13+ otomatis pakai inexact agar lolos kebijakan Play Store) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
     <!-- Izin pemulihan jadwal notifikasi setelah restart HP -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Izin membaca/tulis file untuk backup (Android < 13) -->

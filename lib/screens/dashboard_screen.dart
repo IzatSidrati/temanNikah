@@ -9,7 +9,6 @@ import '../widgets/budget_summary_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/wedding_edit_dialog.dart';
 import '../services/notification_service.dart';
-import '../services/backup_service.dart';
 import '../services/pdf_service.dart';
 import '../services/ad_service.dart';
 import '../widgets/ad_native_widget.dart';
@@ -621,44 +620,8 @@ class DashboardScreen extends StatelessWidget {
 
                 const Divider(),
 
-                // ── BAGIAN: Backup & Restore ─────────────────────
-                _sectionLabel('Backup & Restore'),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.backup_outlined, color: AppTheme.infoBlue),
-                  title: const Text('Ekspor Backup Data'),
-                  subtitle: const Text('Simpan semua data ke file JSON'),
-                  onTap: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    Navigator.pop(ctx);
-                    final success = await BackupService().exportBackup(context);
-                    if (success) {
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('✅ Backup data berhasil diekspor!'),
-                          backgroundColor: AppTheme.successGreen,
-                        ),
-                      );
-                    }
-                  },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.restore_outlined, color: AppTheme.warningOrange),
-                  title: const Text('Pulihkan dari Backup'),
-                  subtitle: const Text('Tempel isi file JSON backup untuk memulihkan'),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showRestoreDialog(context, provider);
-                  },
-                ),
-
-                const Divider(),
-
-                // ── BAGIAN: Iklan & Mode Bebas Iklan (AdMob) ─────
-                _sectionLabel(
-                  AdService.useTestAds ? 'Iklan AdMob (Mode Debug / Test)' : 'Mode Bebas Iklan',
-                ),
+                // ── BAGIAN: Mode Bebas Iklan (AdMob) ─────────────
+                _sectionLabel('Mode Bebas Iklan'),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.workspace_premium_outlined, color: AppTheme.accentGold),
@@ -673,44 +636,6 @@ class DashboardScreen extends StatelessWidget {
                     _showRewardedAdDialog(context, provider.currentTheme);
                   },
                 ),
-                if (AdService.useTestAds)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.ad_units_outlined, color: AppTheme.infoBlue),
-                    title: const Text('Tampilkan Iklan Interstitial (Debug)'),
-                    subtitle: Text(
-                      AdService().isInterstitialReady
-                          ? 'Siap ditampilkan (Test Ad)'
-                          : 'Sedang memuat iklan...',
-                    ),
-                    onTap: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      Navigator.pop(ctx);
-                      final shown = await AdService().showInterstitialAd(force: true);
-                      if (!shown) {
-                        messenger.showSnackBar(
-                          const SnackBar(
-                            content: Text('Iklan Interstitial sedang dimuat, coba beberapa detik lagi.'),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                if (AdService.useTestAds && AdService().isAdFree)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.visibility_outlined, color: AppTheme.textMuted),
-                    title: const Text('Tampilkan Kembali Iklan (Reset Test)'),
-                    subtitle: const Text('Matikan mode bebas iklan untuk uji coba Banner & Native'),
-                    onTap: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      Navigator.pop(ctx);
-                      await AdService().clearAdFreeForTesting();
-                      messenger.showSnackBar(
-                        const SnackBar(content: Text('Mode bebas iklan dimatikan, iklan aktif kembali.')),
-                      );
-                    },
-                  ),
 
                 const Divider(),
 
@@ -742,38 +667,6 @@ class DashboardScreen extends StatelessWidget {
                               provider.resetToOnboarding();
                             },
                             child: const Text('Ya, Buka Form Awal'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.refresh, color: AppTheme.errorRed),
-                  title: const Text('Reset ke Data Awal (Template)'),
-                  subtitle: const Text('Mengembalikan data contoh default'),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    showDialog(
-                      context: context,
-                      builder: (c) => AlertDialog(
-                        title: const Text('Reset Data?'),
-                        content: const Text(
-                          'Data saat ini akan digantikan dengan data template awal.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(c),
-                            child: const Text('Batal'),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorRed),
-                            onPressed: () {
-                              provider.resetToDefault();
-                              Navigator.pop(c);
-                            },
-                            child: const Text('Ya, Reset'),
                           ),
                         ],
                       ),
@@ -866,61 +759,6 @@ class DashboardScreen extends StatelessWidget {
                 },
               );
             },
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showRestoreDialog(BuildContext context, WeddingProvider provider) {
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Pulihkan dari Backup'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Tempel isi file JSON backup di bawah ini.\nSemua data saat ini akan digantikan.',
-              style: GoogleFonts.poppins(fontSize: 12, color: AppTheme.textMuted),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              maxLines: 6,
-              decoration: const InputDecoration(
-                hintText: 'Paste isi file .json di sini...',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.warningOrange),
-            onPressed: () async {
-              final json = controller.text.trim();
-              if (json.isEmpty) return;
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.pop(ctx);
-              final result = await BackupService().importBackup(json);
-              if (result.success) {
-                await provider.loadData();
-              }
-              messenger.showSnackBar(
-                SnackBar(
-                  content: Text(result.message),
-                  backgroundColor: result.success ? AppTheme.successGreen : AppTheme.errorRed,
-                ),
-              );
-            },
-            child: const Text('Pulihkan Data'),
           ),
         ],
       ),

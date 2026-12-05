@@ -256,6 +256,7 @@ class _RundownScreenState extends State<RundownScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'fab_rundown',
             backgroundColor: palette.primary,
             icon: const Icon(Icons.add, color: Colors.white),
             label: Text(

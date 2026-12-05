@@ -415,6 +415,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'fab_budget',
             backgroundColor: palette.primary,
             icon: const Icon(Icons.add, color: Colors.white),
             label: Text(
