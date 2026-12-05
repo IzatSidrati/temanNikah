@@ -947,7 +947,8 @@ class DashboardScreen extends StatelessWidget {
                 'Aplikasi ini menampilkan iklan melalui Google AdMob untuk mendukung pengembangan aplikasi gratis. Google AdMob dapat menggunakan Advertising ID perangkat untuk menayangkan iklan yang relevan sesuai Kebijakan Privasi Google.\n\n'
                 '3. Notifikasi & Ekspor File\n'
                 'Izin notifikasi hanya digunakan untuk pengingat Hari-H secara lokal di perangkat Anda. Fitur ekspor PDF dan backup JSON hanya berjalan saat Anda memilihnya.\n\n'
-                '4. Versi Web Lengkap\n'
+                '4. Kontak & Versi Web Lengkap\n'
+                'Email: supportappsku@gmail.com\n'
                 'https://izatsidrati.github.io/temanNikah/privacy-policy.html',
                 style: GoogleFonts.poppins(
                   fontSize: 12.5,

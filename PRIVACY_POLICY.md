@@ -38,4 +38,4 @@ Kami dapat memperbarui Kebijakan Privasi ini sewaktu-waktu. Setiap perubahan aka
 
 ## 8. Hubungi Kami
 Jika Anda memiliki pertanyaan mengenai Kebijakan Privasi ini, silakan hubungi kami melalui email:  
-**Email:** `ganti-dengan-email-anda@domain.com`
+**Email:** `supportappsku@gmail.com`
