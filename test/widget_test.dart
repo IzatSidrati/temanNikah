@@ -48,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Navigates straight into Dashboard showing saved couple names
-    expect(find.text('TemanNikah'), findsOneWidget);
+    expect(find.text('Teman Nikah'), findsOneWidget);
     expect(find.textContaining('Dimas Pratama'), findsOneWidget);
     expect(find.textContaining('Nadia Safitri'), findsOneWidget);
 

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../providers/wedding_provider.dart';
 import '../models/guest_item.dart';
 import '../theme/app_theme.dart';
+import '../services/pdf_service.dart';
 
 class GuestScreen extends StatefulWidget {
   const GuestScreen({super.key});
@@ -60,9 +61,37 @@ class _GuestScreenState extends State<GuestScreen> {
           items = items.where((g) => g.rsvpStatus == RsvpStatus.pending).toList();
         }
 
+        final palette = provider.currentTheme;
+
         return Scaffold(
           appBar: AppBar(
             title: const Text('Daftar Tamu & RSVP'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.picture_as_pdf_outlined, color: AppTheme.errorRed),
+                tooltip: 'Ekspor PDF',
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  if (provider.guests.isEmpty) {
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Belum ada tamu untuk diekspor.')),
+                    );
+                    return;
+                  }
+                  try {
+                    await PdfService().exportGuestListPdf(
+                      context: context,
+                      info: provider.weddingInfo,
+                      guests: provider.guests,
+                    );
+                  } catch (e) {
+                    messenger.showSnackBar(
+                      SnackBar(content: Text('Gagal ekspor PDF: $e')),
+                    );
+                  }
+                },
+              ),
+            ],
           ),
           body: Column(
             children: [
@@ -129,7 +158,7 @@ class _GuestScreenState extends State<GuestScreen> {
                       child: ChoiceChip(
                         label: Text(cat),
                         selected: isSelected,
-                        selectedColor: AppTheme.primaryRose,
+                        selectedColor: palette.primary,
                         labelStyle: GoogleFonts.poppins(
                           color: isSelected ? Colors.white : AppTheme.textDark,
                           fontSize: 12,
@@ -137,7 +166,7 @@ class _GuestScreenState extends State<GuestScreen> {
                         ),
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: isSelected ? AppTheme.primaryRose : AppTheme.cardBorder,
+                          color: isSelected ? palette.primary : AppTheme.cardBorder,
                         ),
                         onSelected: (selected) {
                           if (selected) {
@@ -192,7 +221,7 @@ class _GuestScreenState extends State<GuestScreen> {
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 88),
                         itemCount: items.length,
                         itemBuilder: (context, index) {
                           final item = items[index];
@@ -367,7 +396,7 @@ class _GuestScreenState extends State<GuestScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: AppTheme.primaryRose,
+            backgroundColor: palette.primary,
             icon: const Icon(Icons.person_add, color: Colors.white),
             label: Text(
               'Tambah Tamu',

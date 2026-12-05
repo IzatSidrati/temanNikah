@@ -5,6 +5,8 @@ import 'providers/wedding_provider.dart';
 import 'theme/app_theme.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/onboarding_setup_screen.dart';
+import 'services/notification_service.dart';
+import 'services/ad_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +16,20 @@ void main() async {
     await initializeDateFormatting('id_ID', null);
   } catch (e) {
     debugPrint('DateFormatting initialization error: $e');
+  }
+
+  // Inisialisasi service notifikasi lokal
+  try {
+    await NotificationService().initialize();
+  } catch (e) {
+    debugPrint('NotificationService initialization error: $e');
+  }
+
+  // Inisialisasi Google AdMob (Banner, Interstitial, Rewarded, Native)
+  try {
+    await AdService().initialize();
+  } catch (e) {
+    debugPrint('AdService initialization error: $e');
   }
 
   runApp(const NikahPlanApp());
@@ -47,7 +63,7 @@ class NikahPlanApp extends StatelessWidget {
           }
 
           return MaterialApp(
-            title: 'TemanNikah - Persiapan Pernikahan',
+            title: 'Teman Nikah',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.buildTheme(provider.currentTheme),
             home: home,

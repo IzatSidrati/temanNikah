@@ -41,6 +41,7 @@ class WeddingProvider with ChangeNotifier {
   WeddingThemePalette get currentTheme => _currentTheme;
   bool get isLoading => _isLoading;
   bool get isSetupCompleted => _isSetupCompleted;
+  bool get isOnboarded => _isSetupCompleted;
 
   // Countdown calculations
   int get daysRemaining {
@@ -147,7 +148,9 @@ class WeddingProvider with ChangeNotifier {
         _currentTheme = WeddingThemePalette.fromId(themeId);
       }
 
-      _isSetupCompleted = prefs.getBool('nikah_setup_completed') ?? false;
+      _isSetupCompleted = prefs.getBool('nikah_setup_completed') ??
+          prefs.getBool('nikah_is_onboarded') ??
+          false;
     } catch (e) {
       debugPrint('Error loading data from SharedPreferences: $e');
     } finally {
@@ -203,6 +206,7 @@ class WeddingProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('nikah_theme_id', theme.id);
       await prefs.setBool('nikah_setup_completed', true);
+      await prefs.setBool('nikah_is_onboarded', true);
     } catch (e) {
       debugPrint('Error saving setup completion: $e');
     }
@@ -214,6 +218,7 @@ class WeddingProvider with ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('nikah_setup_completed', false);
+      await prefs.setBool('nikah_is_onboarded', false);
     } catch (e) {
       debugPrint('Error resetting setup flag: $e');
     }
@@ -384,5 +389,48 @@ class WeddingProvider with ChangeNotifier {
         prefs.setString('nikah_theme_id', WeddingThemePalette.roseGold.id);
       });
     } catch (_) {}
+  }
+
+  // Onboarding Setup: Simpan Data Master pertama kali
+  Future<void> completeOnboarding({
+    required WeddingInfo info,
+    required bool useDefaultChecklist,
+    WeddingThemePalette? theme,
+  }) async {
+    _weddingInfo = info;
+    if (theme != null) {
+      _currentTheme = theme;
+    }
+    _checklist = useDefaultChecklist
+        ? DefaultData.starterChecklist(
+            groomName: info.groomName,
+            brideName: info.brideName,
+          )
+        : [];
+    _rundowns = DefaultData.starterRundowns(
+      weddingLocation: info.weddingLocation,
+    );
+    _expenses = [];
+    _guests = [];
+    _vendors = [];
+    _isSetupCompleted = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('nikah_setup_completed', true);
+      await prefs.setBool('nikah_is_onboarded', true);
+      if (theme != null) {
+        await prefs.setString('nikah_theme_id', theme.id);
+      }
+      await _saveAll();
+    } catch (e) {
+      debugPrint('Error saving onboarding data: $e');
+    }
+  }
+
+  // Buka kembali form master data jika diperlukan
+  Future<void> resetToOnboarding() async {
+    await reopenInitialSetup();
   }
 }
