@@ -24,9 +24,10 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: Setup Flutter (latest stable for 16 KB page size & API 36)
+      - name: Setup Flutter 3.35.x (16 KB page size & API 36 compatible)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.35.x'
           channel: 'stable'
           cache: true
 
