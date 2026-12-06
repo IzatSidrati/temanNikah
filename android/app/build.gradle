@@ -49,7 +49,7 @@ android {
 
     defaultConfig {
         applicationId = "com.temannikah.app"
-        minSdk = Math.max(flutter.minSdkVersion, 21)
+        minSdk = Math.max(flutter.minSdkVersion, 24)
         targetSdk = 35
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
